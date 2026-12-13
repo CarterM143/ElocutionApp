@@ -25,11 +25,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Until both secrets exist, skip quietly instead of failing (and emailing you) twice a day.
+      - name: Check setup
+        id: setup
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          PUSH_SUBSCRIPTIONS: ${{ secrets.PUSH_SUBSCRIPTIONS }}
+        run: |
+          if [ -n "$VAPID_PRIVATE_KEY" ] && [ -n "$PUSH_SUBSCRIPTIONS" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Reminders aren't set up yet (see README → Reminders). Skipping."
+          fi
+
       - name: Random delay
-        if: github.event_name == 'schedule'
+        if: github.event_name == 'schedule' && steps.setup.outputs.ready == 'true'
         run: sleep $(( RANDOM % 3600 ))
 
       - name: Send the push
+        if: steps.setup.outputs.ready == 'true'
         run: node scripts/push.mjs
         env:
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
