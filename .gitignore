@@ -1,0 +1,13 @@
+node_modules/
+.claude/
+*.log
+.DS_Store
+Thumbs.db
+# never commit backups, keys or tokens
+*-backup-*.json
+.env
+.env.*
+.secrets/
+# raw research working notes (the finished report lives in docs/)
+research_notes/
+reports/
